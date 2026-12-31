@@ -1,260 +1,147 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027.OS — AI Yangi Yil Portali</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --cyan: #00f0ff;
-      --gold: #ffd166;
-      --bg: #050814;
-      --glass: rgba(12, 20, 42, 0.72);
-      --border: rgba(0, 240, 255, 0.28);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      background: radial-gradient(circle at top, #0d1b3d 0%, var(--bg) 70%);
-      color: #eef6ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      position: relative;
-    }
-    canvas#fx {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .wrap {
-      position: relative;
-      z-index: 2;
-      max-width: 440px;
-      margin: 0 auto;
-      padding: 20px 16px 36px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100dvh;
-      justify-content: center;
-    }
-    #boot-screen {
-      width: 100%;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      border-radius: 24px;
-      padding: 28px 20px;
-      text-align: center;
-      box-shadow: 0 0 40px rgba(0, 240, 255, 0.14);
-      animation: fadeUp 0.6s ease;
-    }
-    .terminal {
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      color: var(--cyan);
-      text-align: left;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(0, 240, 255, 0.2);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 22px;
-      min-height: 92px;
-      line-height: 1.55;
-    }
-    .pulse-btn {
-      width: 100%;
-      padding: 16px 20px;
-      border-radius: 16px;
-      border: none;
-      background: linear-gradient(135deg, #00f0ff, #0077ff);
-      color: #020817;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.45);
-      transition: transform 0.15s ease;
-    }
-    .pulse-btn:active { transform: scale(0.96); }
-    #portal {
-      display: none;
-      width: 100%;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeUp 0.7s ease;
-    }
-    .badge {
-      align-self: center;
-      font-family: "Courier New", monospace;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-    .hero-card {
-      position: relative;
-      border-radius: 24px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 240, 255, 0.18);
-    }
-    .hero-card img {
-      width: 100%;
-      height: 330px;
-      object-fit: cover;
-      object-position: center 20%;
-      display: block;
-    }
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(5, 8, 20, 0.96) 5%, rgba(5, 8, 20, 0.25) 55%, transparent 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 20px;
-    }
-    .greet-title {
-      font-size: 23px;
-      font-weight: 800;
-      line-height: 1.2;
-      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .greet-sub {
-      font-size: 13.5px;
-      color: #cbd5e1;
-      margin-top: 8px;
-      line-height: 1.45;
-    }
-    .ai-box {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      border-radius: 20px;
-      padding: 18px;
-    }
-    .ai-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: "Courier New", monospace;
-      font-size: 11px;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-    #prediction-text {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #e2e8f0;
-      min-height: 54px;
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .metric {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-    .metric b {
-      display: block;
-      font-size: 15px;
-      color: var(--cyan);
-      font-family: "Courier New", monospace;
-    }
-    .metric span {
-      font-size: 10px;
-      color: #94a3b8;
-    }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .btn-sec {
-      padding: 13px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(0, 240, 255, 0.08);
-      color: #fff;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-gold {
-      padding: 13px 12px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #ffd166, #ff9f1c);
-      color: #090d1a;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .hint {
-      text-align: center;
-      font-size: 11px;
-      color: #64748b;
-      font-family: "Courier New", monospace;
-    }
-    .footer-sign {
-      text-align: center;
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .footer-sign strong { color: var(--gold); }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2027.OS — AI Yangi Yil Portali</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--cyan:#00f0ff;--gold:#ffd166;--bg:#050814;--glass:rgba(12,20,42,.72);--border:rgba(0,240,255,.28)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#0d1b3d 0%,var(--bg) 70%);color:#eef6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100dvh;overflow-x:hidden;position:relative}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.wrap{position:relative;z-index:2;max-width:440px;margin:0 auto;padding:20px 16px 36px;display:flex;flex-direction:column;align-items:center;min-height:100dvh;justify-content:center}
+#boot-screen{width:100%;background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(14px);border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 0 40px rgba(0,240,255,.14);animation:fadeUp .6s ease}
+.terminal{font-family:"Courier New",monospace;font-size:12px;color:var(--cyan);text-align:left;background:rgba(0,0,0,.45);border:1px solid rgba(0,240,255,.2);border-radius:12px;padding:12px;margin-bottom:22px;min-height:92px;line-height:1.55}
+.pulse-btn{width:100%;padding:16px 20px;border-radius:16px;border:none;background:linear-gradient(135deg,#00f0ff,#0077ff);color:#020817;font-weight:800;font-size:15px;letter-spacing:.6px;cursor:pointer;box-shadow:0 0 28px rgba(0,240,255,.45);transition:transform .15s}
+.pulse-btn:active{transform:scale(.96)}
+#portal{display:none;width:100%;flex-direction:column;gap:16px;animation:fadeUp .7s ease}
+.badge{align-self:center;font-family:"Courier New",monospace;font-size:11px;letter-spacing:1.5px;color:var(--cyan);background:rgba(0,240,255,.1);border:1px solid var(--border);padding:6px 14px;border-radius:999px}
+.hero-card{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(255,209,102,.35);box-shadow:0 18px 45px rgba(0,0,0,.6),0 0 30px rgba(0,240,255,.18)}
+.hero-card img{width:100%;height:340px;object-fit:cover;object-position:center 20%;display:block}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,20,.96) 5%,rgba(5,8,20,.25) 55%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.greet-title{font-size:23px;font-weight:800;line-height:1.2;background:linear-gradient(90deg,#fff,var(--cyan),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.greet-sub{font-size:13.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.ai-box{background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:20px;padding:18px}
+.ai-header{display:flex;justify-content:space-between;align-items:center;font-family:"Courier New",monospace;font-size:11px;color:var(--gold);margin-bottom:10px}
+#prediction-text{font-size:14px;line-height:1.55;color:#e2e8f0;min-height:54px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.metric{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 6px;text-align:center}
+.metric b{display:block;font-size:15px;color:var(--cyan);font-family:"Courier New",monospace}
+.metric span{font-size:10px;color:#94a3b8}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-sec{padding:13px 12px;border-radius:14px;border:1px solid var(--border);background:rgba(0,240,255,.08);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.btn-gold{padding:13px 12px;border-radius:14px;border:none;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#090d1a;font-weight:700;font-size:13px;cursor:pointer}
+.hint{text-align:center;font-size:11px;color:#64748b;font-family:"Courier New",monospace}
+.footer-sign{text-align:center;font-size:12px;color:#94a3b8;margin-top:4px}
+.footer-sign strong{color:var(--gold)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
-  <canvas id="fx"></canvas>
-
-  <div class="wrap">
-    <div id="boot-screen">
-      <div class="terminal" id="term-log"></div>
-      <button class="pulse-btn" id="start-btn">⚡ 2027-YILNI ISHGA TUSHIRISH</button>
-    </div>
-
-    <div id="portal">
-      <div class="badge">● SYSTEM 2027.OS // AI EDITION</div>
-
-      <div class="hero-card">
-        <img src="hero.jpg" alt="2027 Futuristik Tabrik" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='hero.png';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='hero.jpeg';}else{this.style.display='none';}" />
-        <div class="hero-overlay">
-          <div class="greet-title" id="user-greeting">Yangi 2027-yil muborak!</div>
-          <div class="greet-sub">
-            2026-yilning barcha xatolari <code>//archived</code> qilindi. 2027-yilda hayotingizda faqat barqaror o‘sish, katta g‘alabalar va cheksiz energiya bo‘lsin!
-          </div>
-        </div>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div id="boot-screen">
+    <div class="terminal" id="term-log"></div>
+    <button class="pulse-btn" id="start-btn">⚡ 2027-YILNI ISHGA TUSHIRISH</button>
+  </div>
+  <div id="portal">
+    <div class="badge">● SYSTEM 2027.OS // AI EDITION</div>
+    <div class="hero-card">
+      <img src="1798703470099.png" alt="2027 Futuristik Tabrik" />
+      <div class="hero-overlay">
+        <div class="greet-title" id="user-greeting">Yangi 2027-yil muborak!</div>
+        <div class="greet-sub">2026-yilning barcha xatolari <code>//archived</code> qilindi. 2027-yilda hayotingizda faqat barqaror o‘sish, katta g‘alabalar va cheksiz energiya bo‘lsin!</div>
       </div>
-
-      <div class="ai-box">
-        <div class="ai-header">
-          <span>🤖 AI BASHORAT MODULI</span>
-          <span id="ai-status">READY</span>
-        </div>
-        <div id="prediction-text">
-          Sun'iy intellekt 2027-yil uchun sizning shaxsiy algoritmingizni hisoblashga tayyor...
-        </div>
-        <div class="metrics">
-          <div class="metric"><b id="m-luck">99.9%</b><span>Omad</span></div>
-          <div class="metric"><b id="m-income">x3.5</b><span>Darom
+    </div>
+    <div class="ai-box">
+      <div class="ai-header"><span>🤖 AI BASHORAT MODULI</span><span id="ai-status">READY</span></div>
+      <div id="prediction-text">Sun'iy intellekt 2027-yil uchun sizning shaxsiy algoritmingizni hisoblashga tayyor...</div>
+      <div class="metrics">
+        <div class="metric"><b id="m-luck">99.9%</b><span>Omad</span></div>
+        <div class="metric"><b id="m-income">x3.5</b><span>Daromad</span></div>
+        <div class="metric"><b id="m-energy">∞</b><span>Energiya</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-sec" id="predict-btn">🔮 AI Bashorat</button>
+      <button class="btn-gold" id="share-btn">🚀 Ulashish</button>
+    </div>
+    <div class="hint">✨ Ekranning istalgan joyiga bosing — mushak otiladi</div>
+    <div class="footer-sign">Maxsus <strong>Asadbek</strong> tomonidan IT & AI davri uslubida yaratildi</div>
+  </div>
+</div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+let userName = "Do‘stim";
+if (tg) {
+  tg.ready(); tg.expand();
+  if (tg.setHeaderColor) tg.setHeaderColor("#050814");
+  if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) userName = tg.initDataUnsafe.user.first_name;
+}
+function haptic(t="medium"){try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t)}catch(e){}}
+function playChime(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)();
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.type="sine";o.frequency.setValueAtTime(f,c.currentTime+i*.09);
+      g.gain.setValueAtTime(.08,c.currentTime+i*.09);
+      g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+i*.09+.7);
+      o.connect(g);g.connect(c.destination);
+      o.start(c.currentTime+i*.09);o.stop(c.currentTime+i*.09+.75);
+    });
+  }catch(e){}
+}
+const lines=["> BOOTING 2027.OS KERNEL...","> AI NEURAL CORE: ONLINE [OK]",`> USER DETECTED: ${userName.toUpperCase()}`,"> STATUS: MAXSUS TABRIK TAYYOR!"];
+const termEl=document.getElementById("term-log");
+let li=0;(function t(){if(li<lines.length){termEl.innerHTML+=lines[li++]+"<br/>";setTimeout(t,380)}})();
+const preds=[
+  `{name}, 2027-yil siz uchun "katta sakrash" yili bo‘ladi! Bahorda kutilmagan kuchli loyiha yoki daromad manbai eshik ochadi.`,
+  `{name}, 2027-yilda intuitsiyangiz va texnologiyalar uyg‘unlashib, ilgari imkonsiz tuyulgan 2 ta katta maqsadingiz amalga oshadi!`,
+  `{name}, yangi yilda atrofingizda kuchli insonlar ko‘payadi. Yoz oylarida hayotingizni yangi bosqichga olib chiqadigan taklif kutyapti.`,
+  `{name}, 2027-yil — xotirjamlik, sog‘liq va baraka kodi! Boshlagan ishlaringiz o‘ylaganingizdan tezroq natija beradi.`,
+  `{name}, sun'iy intellekt tahliliga ko‘ra, 2027-yilda sizning eng kuchli qurolingiz — tez qaror qabul qilish bo‘ladi. Katta yutuqlar yaqin!`
+];
+function runPred(){
+  haptic("light");
+  const st=document.getElementById("ai-status"),tx=document.getElementById("prediction-text");
+  st.textContent="SCANNING...";tx.textContent="Neyrotarmoq 2027-yil ehtimollarini hisoblamoqda...";
+  setTimeout(()=>{
+    tx.textContent=preds[Math.floor(Math.random()*preds.length)].replace("{name}",userName);
+    st.textContent="VERIFIED ✓";
+    document.getElementById("m-luck").textContent=(96+Math.random()*3.9).toFixed(1)+"%";
+    document.getElementById("m-income").textContent="x"+(2+Math.random()*3).toFixed(1);
+    fw(innerWidth/2,innerHeight*.25);haptic("medium");
+  },650);
+}
+document.getElementById("start-btn").onclick=()=>{
+  haptic("heavy");playChime();
+  document.getElementById("boot-screen").style.display="none";
+  document.getElementById("portal").style.display="flex";
+  document.getElementById("user-greeting").textContent=`${userName}, Yangi 2027-yil muborak!`;
+  runPred();
+  for(let i=0;i<4;i++)setTimeout(()=>fw(innerWidth*(.2+Math.random()*.6),innerHeight*(.15+Math.random()*.35)),i*320);
+};
+document.getElementById("predict-btn").onclick=runPred;
+document.getElementById("share-btn").onclick=()=>{
+  haptic("light");
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent("⚡ 2027-yil uchun noodatiy AI & IT tabrik portali! Kirib ko‘ring, sizni ismingiz bilan taniydi:")}`,"_blank");
+};
+const cv=document.getElementById("fx"),cx=cv.getContext("2d");let W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener("resize",rs);rs();
+const sn=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,s:Math.random()*.8+.3})),sp=[],cl=["#00f0ff","#ffd166","#ff5e9c","#7df9ff","#fff"];
+function fw(x,y){const c=cl[Math.floor(Math.random()*cl.length)];for(let i=0;i<36;i++){const a=(Math.PI*2*i)/36+Math.random()*.2,v=Math.random()*4.2+1.5;sp.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,al:1,c})}}
+document.addEventListener("pointerdown",e=>{if(e.target.tagName!=="BUTTON"){fw(e.clientX,e.clientY);haptic("light")}});
+(function an(){
+  cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.55)";
+  sn.forEach(p=>{p.y+=p.s;if(p.y>H){p.y=-4;p.x=Math.random()*W}cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fill()});
+  for(let i=sp.length-1;i>=0;i--){
+    const s=sp[i];s.x+=s.vx;s.y+=s.vy;s.vy+=.05;s.al-=.018;
+    if(s.al<=0)sp.splice(i,1);else{cx.globalAlpha=s.al;cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,2.2,0,Math.PI*2);cx.fill()}
+  }
+  cx.globalAlpha=1;requestAnimationFrame(an);
+})();
+</script>
+</body>
+</html>
